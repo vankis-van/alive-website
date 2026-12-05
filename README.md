@@ -12,6 +12,8 @@
 ![Accessible](https://img.shields.io/badge/reduced--motion-ready-2bb673)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
+### 🔴 [Live demo: Ember & Oak](https://vankis-van.github.io/alive-website/examples/ember-and-oak/)
+
 </div>
 
 ---
@@ -21,6 +23,13 @@
 This is a [Claude skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) that gives
 Claude a complete motion system for websites. Pages respond as visitors scroll and touch them, without making
 anyone wait and without stutter. Every effect has a `prefers-reduced-motion` fallback.
+
+## ☕ Example
+
+[**Ember & Oak**](https://vankis-van.github.io/alive-website/examples/ember-and-oak/) is a one-page coffee
+roastery site that Claude built with this skill from one short request (see
+[`examples/ember-and-oak/index.html`](examples/ember-and-oak/index.html)). Scroll it slowly, hover the cards, and
+try it with reduced motion turned on.
 
 ## 🎬 Effects
 

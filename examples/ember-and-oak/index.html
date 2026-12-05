@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember &amp; Oak - Small-batch Coffee Roastery</title>
+<meta name="description" content="Ember & Oak roasts small batches of single-origin coffee over fire and patience. Visit our roastery and bar.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          espresso: '#120d0a',
+          roast: '#1b1410',
+          panel: '#241b15',
+          line: '#3a2c22',
+          oak: '#8a5a3b',
+          ember: '#e0703a',
+          cream: '#f3ece2'
+        },
+        fontFamily: {
+          serif: ['Fraunces', 'Georgia', 'serif'],
+          sans: ['Inter', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  };
+</script>
+
+<style>
+  /* ---------- Base ---------- */
+  html { scroll-behavior: smooth; }                       /* fallback when Lenis is off */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { background: #120d0a; color: #f3ece2; -webkit-font-smoothing: antialiased; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #e0703a; outline-offset: 3px; }
+
+  /* ---------- Intro (logo wipe + flight into nav) ---------- */
+  .intro { position: fixed; inset: 0; z-index: 1000; background: #120d0a;
+           display: flex; align-items: center; justify-content: center; pointer-events: none;
+           animation: introSafety 0s linear 5s forwards; }        /* if JS never runs, get out of the way */
+  @keyframes introSafety { to { visibility: hidden; } }
+  .intro-logo { clip-path: inset(0 100% 0 0); }
+
+  /* ---------- Header ---------- */
+  .site-header { transition: background-color .4s cubic-bezier(.2,.7,.2,1), border-color .4s, padding .4s; border-bottom: 1px solid transparent; }
+  .site-header.is-scrolled { background-color: rgba(18,13,10,.92); border-color: #2a2019; }
+  .nav-link { position: relative; }
+  .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: #e0703a;
+                     transform: scaleX(0); transform-origin: right; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+  /* ---------- Hero settle (CSS first-paint reveal, timed to the intro) ---------- */
+  .hero-slide { opacity: 0; }
+  .hero-slide.is-first { opacity: 1; }
+  .hero-img { transform: scale(1.14); animation: rvImg 2.8s cubic-bezier(0.2,0.7,0.2,1) 2s forwards; }
+  @keyframes rvImg { to { transform: scale(1); } }
+  .rv   { opacity: 0; transform: translateY(18px); animation: rvUp 0.9s cubic-bezier(0.2,0.7,0.2,1) forwards; }
+  .rv-1 { animation-delay: 2.6s; }
+  .rv-2 { animation-delay: 2.8s; }
+  .rv-3 { animation-delay: 3.0s; }
+  .rv-4 { animation-delay: 3.2s; }
+  @keyframes rvUp { to { opacity: 1; transform: none; } }
+  .scroll-cue i { animation: cue 2s cubic-bezier(.76,0,.24,1) infinite; }
+  @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; }
+                   50.1% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* ---------- Buttons ---------- */
+  .btn { transition: transform .2s cubic-bezier(.2,.7,.2,1), background-color .2s, color .2s, border-color .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: scale(.97); }
+  .btn .arrow { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  .btn:hover .arrow { transform: translateX(4px); }
+
+  /* ---------- Split headings ---------- */
+  .w { display: inline-block; will-change: transform; }
+
+  /* ---------- Cards ---------- */
+  .card { transition: background-color .2s; }
+  .card:hover { background-color: #2b2019; }
+  .card .card-img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .card:hover .card-img { transform: scale(1.06); }
+
+  /* ---------- Marquee ---------- */
+  .mq { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .mq-track { display: flex; width: max-content; animation: mq 40s linear infinite; }
+  .mq:hover .mq-track { animation-play-state: paused; }
+  @keyframes mq { to { transform: translateX(-50%); } }
+
+  /* ---------- Roast process scenes ---------- */
+  .scn { opacity: 0; transition: opacity .7s cubic-bezier(.2,.7,.2,1); }
+  .scn.is-active { opacity: 1; }
+  .step { transition: color .3s, border-color .3s; }
+  .step[aria-pressed='true'] { color: #f3ece2; border-color: #e0703a; }
+  .step-bar { transform: scaleX(0); transform-origin: left; }
+
+  /* ---------- Map pin pulse ---------- */
+  .pin b { position: absolute; inset: -14px; border-radius: 50%; background: #e0703a; opacity: .25;
+           animation: pinPulse 2.2s ease-out infinite; }
+  @keyframes pinPulse { 0% { transform: scale(.4); opacity: .45; } 100% { transform: scale(1.7); opacity: 0; } }
+
+  /* ---------- Mobile menu morph ---------- */
+  .menu-icon { position: relative; display: block; width: 22px; height: 14px; }
+  .menu-icon i { position: absolute; left: 0; width: 100%; height: 2px; background: currentColor;
+    transition: transform .4s cubic-bezier(.76,0,.24,1), opacity .2s, top .4s cubic-bezier(.76,0,.24,1); }
+  .menu-icon i:nth-child(1) { top: 0; } .menu-icon i:nth-child(2) { top: 6px; } .menu-icon i:nth-child(3) { top: 12px; }
+  .menu-btn { transition: transform .2s; }
+  .menu-btn:active { transform: scale(0.92); }
+  .menu-btn[data-open='true'] .menu-icon i:nth-child(1) { top: 6px; transform: rotate(45deg); }
+  .menu-btn[data-open='true'] .menu-icon i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .menu-btn[data-open='true'] .menu-icon i:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+  .mobile-menu { clip-path: inset(0 0 100% 0); visibility: hidden;
+    transition: clip-path .45s cubic-bezier(.76,0,.24,1), visibility 0s linear .45s; }
+  .mobile-menu[data-open='true'] { clip-path: inset(0 0 -40px 0); visibility: visible;
+    transition: clip-path .55s cubic-bezier(.76,0,.24,1), visibility 0s; }
+  .mobile-menu a { opacity: 0; transform: translateY(-12px); transition: opacity .2s, transform .2s; }
+  .mobile-menu[data-open='true'] a { opacity: 1; transform: none;
+    transition: opacity .45s cubic-bezier(.2,.7,.2,1) calc(.12s + var(--i) * .05s),
+                transform .45s cubic-bezier(.2,.7,.2,1) calc(.12s + var(--i) * .05s); }
+
+  /* ---------- Reduced motion: every CSS animation gets its final state ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .intro { display: none; }
+    .rv, .hero-img { opacity: 1; transform: none; animation: none; }
+    .mq-track, .pin b, .scroll-cue i { animation: none; }
+    .btn, .btn .arrow, .card, .card .card-img, .scn, .step, .nav-link::after,
+    .menu-icon i, .menu-btn, .mobile-menu, .mobile-menu a { transition: none !important; }
+    .btn:hover, .btn:hover .arrow, .card:hover .card-img { transform: none; }
+  }
+</style>
+</head>
+
+<body class="font-sans">
+
+<!-- Intro: wordmark wipes in, then flies into the nav slot -->
+<div id="intro" class="intro" aria-hidden="true">
+  <div id="introLogo" class="intro-logo font-serif text-5xl sm:text-7xl tracking-tight text-cream whitespace-nowrap">
+    Ember <span class="italic text-ember">&amp;</span> Oak
+  </div>
+</div>
+
+<!-- Header -->
+<header id="siteHeader" class="site-header fixed inset-x-0 top-0 z-50">
+  <div class="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-6 lg:px-10">
+    <a href="#top" id="navLogo" class="font-serif text-2xl tracking-tight text-cream whitespace-nowrap" aria-label="Ember and Oak, back to top">
+      Ember <span class="italic text-ember">&amp;</span> Oak
+    </a>
+    <nav class="hidden items-center gap-9 text-sm text-cream/80 md:flex" aria-label="Main">
+      <a class="nav-link hover:text-cream" href="#story">Our story</a>
+      <a class="nav-link hover:text-cream" href="#blends">Blends</a>
+      <a class="nav-link hover:text-cream" href="#roast">How we roast</a>
+      <a class="nav-link hover:text-cream" href="#visit">Visit</a>
+      <a class="btn rounded-full bg-cream px-5 py-2.5 font-medium text-espresso hover:bg-ember hover:text-cream" href="#blends">Shop beans</a>
+    </nav>
+    <button id="menuBtn" type="button" class="menu-btn -mr-2 p-2 text-cream md:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu" data-open="false">
+      <span class="menu-icon"><i></i><i></i><i></i></span>
+    </button>
+  </div>
+  <div id="mobileMenu" class="mobile-menu absolute inset-x-0 top-0 -z-10 bg-espresso px-6 pb-10 pt-24 md:hidden" data-open="false">
+    <nav class="flex flex-col gap-5 font-serif text-3xl" aria-label="Mobile">
+      <a href="#story" style="--i:0">Our story</a>
+      <a href="#blends" style="--i:1">Blends</a>
+      <a href="#roast" style="--i:2">How we roast</a>
+      <a href="#visit" style="--i:3">Visit us</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="relative h-[100svh] min-h-[620px] overflow-hidden bg-espresso" aria-label="Introduction">
+    <div class="absolute inset-0">
+      <img class="hero-slide hero-img is-first absolute inset-0 h-full w-full object-cover" src="https://picsum.photos/seed/emberoak-hero-1/2000/1300" alt="Freshly roasted coffee beans cooling in the roastery" fetchpriority="high">
+      <img class="hero-slide absolute inset-0 h-full w-full object-cover" data-src="https://picsum.photos/seed/emberoak-hero-2/2000/1300" alt="Barista pouring a slow filter coffee at the bar">
+      <img class="hero-slide absolute inset-0 h-full w-full object-cover" data-src="https://picsum.photos/seed/emberoak-hero-3/2000/1300" alt="The oak-panelled roastery floor at dawn">
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-espresso/70 via-espresso/20 to-espresso/90"></div>
+
+    <div class="relative z-[1] mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-28 lg:px-10 lg:pb-32">
+      <p class="rv rv-1 mb-5 text-xs font-medium uppercase tracking-[.3em] text-ember">Small-batch roastery &middot; Est. 2014</p>
+      <h1 class="rv rv-2 max-w-4xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
+        Roasted slow.<br><span class="italic text-cream/90">Poured bold.</span>
+      </h1>
+      <p class="rv rv-3 mt-6 max-w-xl text-base text-cream/75 sm:text-lg">
+        Single-origin beans, fire-roasted in small batches and rested over oak. Coffee with a little smoke and a lot of patience.
+      </p>
+      <div class="rv rv-4 mt-9 flex flex-wrap gap-3">
+        <a href="#blends" class="btn inline-flex items-center gap-2 rounded-full bg-ember px-7 py-3.5 font-medium text-cream hover:bg-[#ec7f48]">
+          Explore the blends <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <a href="#visit" class="btn inline-flex items-center gap-2 rounded-full border border-cream/30 px-7 py-3.5 font-medium text-cream hover:border-cream">
+          Visit the roastery
+        </a>
+      </div>
+    </div>
+
+    <!-- Progress bars: time passing on each photo, and the navigation -->
+    <div class="rv rv-4 absolute inset-x-0 bottom-0 z-[2] flex justify-center gap-1" role="group" aria-label="Hero photos">
+      <button type="button" class="hero-dot px-1 py-5" aria-label="Show photo 1 of 3" aria-pressed="true">
+        <span class="block h-[3px] w-12 overflow-hidden rounded-full bg-white/25"><i class="hero-bar block h-full origin-left scale-x-0 bg-white"></i></span>
+      </button>
+      <button type="button" class="hero-dot px-1 py-5" aria-label="Show photo 2 of 3" aria-pressed="false">
+        <span class="block h-[3px] w-12 overflow-hidden rounded-full bg-white/25"><i class="hero-bar block h-full origin-left scale-x-0 bg-white"></i></span>
+      </button>
+      <button type="button" class="hero-dot px-1 py-5" aria-label="Show photo 3 of 3" aria-pressed="false">
+        <span class="block h-[3px] w-12 overflow-hidden rounded-full bg-white/25"><i class="hero-bar block h-full origin-left scale-x-0 bg-white"></i></span>
+      </button>
+    </div>
+
+    <div class="scroll-cue rv rv-4 absolute bottom-8 right-6 z-[2] hidden flex-col items-center gap-3 text-[10px] uppercase tracking-[.3em] text-cream/60 lg:right-10 lg:flex" aria-hidden="true">
+      Scroll
+      <span class="block h-12 w-px overflow-hidden bg-cream/20"><i class="block h-full w-full bg-cream"></i></span>
+    </div>
+  </section>
+
+  <!-- ================= OUR STORY ================= -->
+  <section id="story" class="relative bg-roast py-28 lg:py-40">
+    <div class="mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-2 lg:gap-24 lg:px-10">
+      <div>
+        <p class="reveal mb-6 text-xs font-medium uppercase tracking-[.3em] text-ember">Our story</p>
+        <h2 class="split font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl" data-accent="2">
+          Fire, wood and patience in every cup.
+        </h2>
+        <p class="reveal mt-8 max-w-lg text-lg leading-relaxed text-cream/70">
+          Ember &amp; Oak started in a borrowed garage with a 2 kg roaster and one stubborn idea: that great coffee
+          is never rushed. Today we roast in an old cooperage, where the oak staves that once aged whisky now line
+          the walls of our resting room.
+        </p>
+        <p class="reveal mt-5 max-w-lg leading-relaxed text-cream/60">
+          We buy directly from three farming families, pay well above fair-trade, and roast just enough each week
+          that nothing sits on a shelf longer than it should.
+        </p>
+        <dl class="reveal mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-8">
+          <div><dt class="text-xs uppercase tracking-widest text-cream/50">Roasting</dt><dd class="mt-2 font-serif text-4xl">12<span class="text-ember"> yrs</span></dd></div>
+          <div><dt class="text-xs uppercase tracking-widest text-cream/50">Direct farms</dt><dd class="mt-2 font-serif text-4xl">3</dd></div>
+          <div><dt class="text-xs uppercase tracking-widest text-cream/50">Oak rest</dt><dd class="mt-2 font-serif text-4xl">48<span class="text-ember">h</span></dd></div>
+        </dl>
+      </div>
+
+      <!-- Clip-path frame reveal: a camera pulling back onto the roastery -->
+      <div class="frame relative aspect-[4/5] overflow-hidden rounded-[20px] bg-panel">
+        <img class="frame-img h-full w-full object-cover" src="https://picsum.photos/seed/emberoak-story/1000/1250" alt="Our head roaster checking a sample of beans by the drum" loading="lazy">
+        <div class="absolute bottom-5 left-5 right-5 rounded-2xl bg-espresso/80 p-5">
+          <p class="font-serif text-lg italic text-cream/90">&ldquo;Listen for first crack. The beans tell you when they're ready.&rdquo;</p>
+          <p class="mt-2 text-xs uppercase tracking-widest text-cream/50">Mara Ilves, head roaster</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Origins marquee -->
+  <div class="mq border-y border-line bg-espresso py-7" aria-label="Our origins">
+    <div class="mq-track gap-14 pr-14 font-serif text-3xl italic text-cream/40 sm:text-4xl">
+      <span>Huila, Colombia</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span>Sidamo, Ethiopia</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span>Cerrado, Brazil</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span>Antigua, Guatemala</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span>Nyeri, Kenya</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span aria-hidden="true">Huila, Colombia</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span aria-hidden="true">Sidamo, Ethiopia</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span aria-hidden="true">Cerrado, Brazil</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span aria-hidden="true">Antigua, Guatemala</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+      <span aria-hidden="true">Nyeri, Kenya</span><span class="text-ember" aria-hidden="true">&#10022;</span>
+    </div>
+  </div>
+
+  <!-- ================= SIGNATURE BLENDS ================= -->
+  <section id="blends" class="bg-roast py-28 lg:py-40">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <div class="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div>
+          <p class="reveal mb-6 text-xs font-medium uppercase tracking-[.3em] text-ember">Signature blends</p>
+          <h2 class="split max-w-2xl font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl" data-accent="1">
+            Three roasts, one obsession.
+          </h2>
+        </div>
+        <p class="reveal max-w-sm text-cream/60">Roasted every Tuesday and Friday, shipped within 24 hours. Whole bean or ground to order.</p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        <!-- Card 1 -->
+        <article class="card group flex flex-col overflow-hidden rounded-3xl border border-line bg-panel">
+          <div class="aspect-[4/3] overflow-hidden"><img class="card-img h-full w-full object-cover" src="https://picsum.photos/seed/emberoak-blend-1/800/600" alt="Morning Ember coffee bag" loading="lazy"></div>
+          <div class="flex flex-1 flex-col p-7">
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest text-cream/50"><span>Light roast</span><span>Ethiopia &middot; Kenya</span></div>
+            <h3 class="mt-4 font-serif text-3xl">Morning Ember</h3>
+            <p class="mt-3 text-cream/65">Bright and floral, with a clean finish that wakes you up gently.</p>
+            <ul class="mt-5 flex flex-wrap gap-2 text-xs" aria-label="Tasting notes">
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Jasmine</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Bergamot</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Peach</li>
+            </ul>
+            <div class="mt-auto flex items-center justify-between pt-8">
+              <span class="flex gap-1" role="img" aria-label="Roast level 1 of 5"><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-line"></i><i class="h-1.5 w-5 rounded-full bg-line"></i><i class="h-1.5 w-5 rounded-full bg-line"></i><i class="h-1.5 w-5 rounded-full bg-line"></i></span>
+              <span class="font-serif text-2xl">$19</span>
+            </div>
+          </div>
+        </article>
+        <!-- Card 2 -->
+        <article class="card group flex flex-col overflow-hidden rounded-3xl border border-line bg-panel">
+          <div class="aspect-[4/3] overflow-hidden"><img class="card-img h-full w-full object-cover" src="https://picsum.photos/seed/emberoak-blend-2/800/600" alt="Oak House Blend coffee bag" loading="lazy"></div>
+          <div class="flex flex-1 flex-col p-7">
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest text-cream/50"><span>Medium roast</span><span>Colombia &middot; Guatemala</span></div>
+            <h3 class="mt-4 font-serif text-3xl">Oak House <span class="italic text-ember">Blend</span></h3>
+            <p class="mt-3 text-cream/65">Our everyday cup. Round, sweet and balanced, rested over oak for 48 hours.</p>
+            <ul class="mt-5 flex flex-wrap gap-2 text-xs" aria-label="Tasting notes">
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Caramel</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Toasted hazelnut</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Red apple</li>
+            </ul>
+            <div class="mt-auto flex items-center justify-between pt-8">
+              <span class="flex gap-1" role="img" aria-label="Roast level 3 of 5"><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-line"></i><i class="h-1.5 w-5 rounded-full bg-line"></i></span>
+              <span class="font-serif text-2xl">$18</span>
+            </div>
+          </div>
+        </article>
+        <!-- Card 3 -->
+        <article class="card group flex flex-col overflow-hidden rounded-3xl border border-line bg-panel">
+          <div class="aspect-[4/3] overflow-hidden"><img class="card-img h-full w-full object-cover" src="https://picsum.photos/seed/emberoak-blend-3/800/600" alt="Midnight Char coffee bag" loading="lazy"></div>
+          <div class="flex flex-1 flex-col p-7">
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest text-cream/50"><span>Dark roast</span><span>Brazil &middot; Sumatra</span></div>
+            <h3 class="mt-4 font-serif text-3xl">Midnight Char</h3>
+            <p class="mt-3 text-cream/65">Heavy body and a smoky edge. Built for espresso and stands up to milk.</p>
+            <ul class="mt-5 flex flex-wrap gap-2 text-xs" aria-label="Tasting notes">
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Dark chocolate</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Molasses</li>
+              <li class="rounded-full border border-line px-3 py-1 text-cream/75">Cedar smoke</li>
+            </ul>
+            <div class="mt-auto flex items-center justify-between pt-8">
+              <span class="flex gap-1" role="img" aria-label="Roast level 5 of 5"><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i><i class="h-1.5 w-5 rounded-full bg-ember"></i></span>
+              <span class="font-serif text-2xl">$20</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW WE ROAST ================= -->
+  <section id="roast" class="border-t border-line bg-espresso py-28 lg:py-40">
+    <div class="mx-auto max-w-7xl px-6 lg:px-10">
+      <p class="reveal mb-6 text-xs font-medium uppercase tracking-[.3em] text-ember">How we roast</p>
+      <h2 class="split max-w-3xl font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl" data-accent="3">
+        From green seed to golden crema.
+      </h2>
+
+      <div class="mt-16 grid items-center gap-12 lg:grid-cols-[1fr_1.35fr]">
+        <!-- Steps: tabs with progress bars -->
+        <div>
+          <div class="flex flex-col gap-2" role="group" aria-label="Roasting steps">
+            <button type="button" class="step w-full border-l-2 border-line py-4 pl-6 text-left text-cream/45" aria-pressed="true">
+              <span class="text-xs tracking-widest">01</span>
+              <span class="mt-1 block font-serif text-2xl sm:text-3xl">Source &amp; weigh</span>
+              <span class="mt-3 block h-[2px] w-full overflow-hidden bg-line"><i class="step-bar block h-full bg-ember"></i></span>
+            </button>
+            <button type="button" class="step w-full border-l-2 border-line py-4 pl-6 text-left text-cream/45" aria-pressed="false">
+              <span class="text-xs tracking-widest">02</span>
+              <span class="mt-1 block font-serif text-2xl sm:text-3xl">Roast by ear</span>
+              <span class="mt-3 block h-[2px] w-full overflow-hidden bg-line"><i class="step-bar block h-full bg-ember"></i></span>
+            </button>
+            <button type="button" class="step w-full border-l-2 border-line py-4 pl-6 text-left text-cream/45" aria-pressed="false">
+              <span class="text-xs tracking-widest">03</span>
+              <span class="mt-1 block font-serif text-2xl sm:text-3xl">Rest, bag &amp; pour</span>
+              <span class="mt-3 block h-[2px] w-full overflow-hidden bg-line"><i class="step-bar block h-full bg-ember"></i></span>
+            </button>
+          </div>
+          <p id="stepDesc" class="mt-8 min-h-[5.5rem] max-w-md text-lg leading-relaxed text-cream/70" aria-live="polite">
+            Green coffee arrives in jute sacks straight from the farm. Every lot is cupped, sorted and weighed before it ever sees a flame.
+          </p>
+        </div>
+
+        <!-- Animated SVG scenes -->
+        <div class="overflow-hidden rounded-[28px] border border-line bg-roast">
+          <svg id="roastScene" viewBox="0 0 760 520" class="block h-auto w-full" role="img" aria-label="Green coffee beans pour from a jute sack into a hopper on a scale">
+            <defs>
+              <radialGradient id="glow" cx="50%" cy="100%" r="70%">
+                <stop offset="0" stop-color="#e0703a" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#e0703a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <line x1="40" y1="430" x2="720" y2="430" stroke="#3a2c22" stroke-width="2"/>
+
+            <!-- Scene 1: Source & weigh -->
+            <g id="sc1" class="scn is-active">
+              <circle id="s1sun" cx="640" cy="92" r="32" fill="#e0703a" opacity=".85"/>
+              <g id="s1cloud" opacity=".7">
+                <ellipse cx="170" cy="96" rx="62" ry="15" fill="#3a2c22"/>
+                <ellipse cx="200" cy="82" rx="34" ry="15" fill="#3a2c22"/>
+              </g>
+              <g id="s1sack">
+                <path d="M150 430 C118 430 112 300 160 250 L150 222 L250 222 L240 250 C288 300 282 430 250 430 Z" fill="#8a5a3b"/>
+                <path d="M146 222 L254 222" stroke="#5a3a26" stroke-width="9" stroke-linecap="round"/>
+                <path d="M160 300 L240 300 M158 380 L242 380" stroke="#6f4730" stroke-width="2" stroke-dasharray="6 6"/>
+                <text x="200" y="348" text-anchor="middle" fill="#f3ece2" font-family="Fraunces, serif" font-size="22" letter-spacing="2" opacity=".9">HUILA</text>
+              </g>
+              <path d="M430 160 L630 160 L560 292 L500 292 Z" fill="#241b15" stroke="#f3ece2" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="508" y="292" width="44" height="38" fill="#3a2c22"/>
+              <g>
+                <g transform="translate(503 268)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(20)"/></g></g>
+                <g transform="translate(530 272)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#9bb068" transform="rotate(-30)"/></g></g>
+                <g transform="translate(557 266)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(50)"/></g></g>
+                <g transform="translate(488 244)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#9bb068" transform="rotate(-10)"/></g></g>
+                <g transform="translate(516 246)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(35)"/></g></g>
+                <g transform="translate(546 242)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#9bb068" transform="rotate(-45)"/></g></g>
+                <g transform="translate(575 244)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(15)"/></g></g>
+                <g transform="translate(500 218)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(-25)"/></g></g>
+                <g transform="translate(531 216)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#9bb068" transform="rotate(60)"/></g></g>
+                <g transform="translate(563 219)"><g class="s1-bean"><ellipse rx="11" ry="8" fill="#8aa05a" transform="rotate(-5)"/></g></g>
+              </g>
+              <rect x="455" y="330" width="150" height="100" rx="10" fill="#241b15" stroke="#3a2c22" stroke-width="2"/>
+              <path d="M490 402 A40 40 0 0 1 570 402" fill="none" stroke="#3a2c22" stroke-width="6" stroke-linecap="round"/>
+              <line id="s1needle" x1="530" y1="402" x2="530" y2="370" stroke="#e0703a" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="530" cy="402" r="5" fill="#f3ece2"/>
+              <text id="s1kg" x="530" y="424" text-anchor="middle" fill="#f3ece2" font-family="Inter, sans-serif" font-size="12" opacity=".7">60.0 kg</text>
+            </g>
+
+            <!-- Scene 2: Roast -->
+            <g id="sc2" class="scn">
+              <ellipse cx="300" cy="420" rx="170" ry="60" fill="url(#glow)"/>
+              <rect x="286" y="92" width="28" height="34" fill="#3a2c22"/>
+              <path class="s2smoke" d="M290 88 C278 70 302 56 290 36" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+              <path class="s2smoke" d="M300 88 C312 70 288 56 300 36" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+              <path class="s2smoke" d="M310 88 C298 70 322 56 310 36" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+              <circle cx="300" cy="245" r="122" fill="#241b15"/>
+              <g>
+                <ellipse class="s2bean" cx="240" cy="320" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="262" cy="332" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="286" cy="338" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="312" cy="338" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="336" cy="332" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="358" cy="320" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="274" cy="314" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="300" cy="318" rx="10" ry="7" fill="#8aa05a"/>
+                <ellipse class="s2bean" cx="326" cy="314" rx="10" ry="7" fill="#8aa05a"/>
+              </g>
+              <g id="s2drum">
+                <circle cx="300" cy="245" r="122" fill="none" stroke="#8a5a3b" stroke-width="10"/>
+                <line x1="300" y1="129" x2="300" y2="361" stroke="#3a2c22" stroke-width="4"/>
+                <line x1="199.5" y1="187" x2="400.5" y2="303" stroke="#3a2c22" stroke-width="4"/>
+                <line x1="199.5" y1="303" x2="400.5" y2="187" stroke="#3a2c22" stroke-width="4"/>
+              </g>
+              <circle cx="300" cy="245" r="20" fill="#8a5a3b"/>
+              <circle cx="300" cy="245" r="7" fill="#e0703a"/>
+              <rect x="170" y="396" width="260" height="18" rx="6" fill="#3a2c22"/>
+              <g transform="translate(205 396)"><path class="s2flame" d="M0 0 C-14 -10 -10 -32 0 -46 C10 -32 14 -10 0 0Z" fill="#e0703a"/></g>
+              <g transform="translate(250 396)"><path class="s2flame" d="M0 0 C-14 -10 -10 -32 0 -46 C10 -32 14 -10 0 0Z" fill="#f0a15b"/></g>
+              <g transform="translate(300 396)"><path class="s2flame" d="M0 0 C-14 -10 -10 -32 0 -46 C10 -32 14 -10 0 0Z" fill="#e0703a"/></g>
+              <g transform="translate(350 396)"><path class="s2flame" d="M0 0 C-14 -10 -10 -32 0 -46 C10 -32 14 -10 0 0Z" fill="#f0a15b"/></g>
+              <g transform="translate(395 396)"><path class="s2flame" d="M0 0 C-14 -10 -10 -32 0 -46 C10 -32 14 -10 0 0Z" fill="#e0703a"/></g>
+              <!-- Roast curve panel -->
+              <g id="s2panel">
+                <rect x="470" y="120" width="250" height="270" rx="14" fill="#241b15" stroke="#3a2c22" stroke-width="2"/>
+                <text x="492" y="152" fill="#f3ece2" font-family="Inter, sans-serif" font-size="11" letter-spacing="2" opacity=".5">BEAN TEMP</text>
+                <text id="s2temp" x="492" y="186" fill="#f3ece2" font-family="Fraunces, serif" font-size="30">20&#176;C</text>
+                <line x1="492" y1="360" x2="700" y2="360" stroke="#3a2c22" stroke-width="2"/>
+                <line x1="492" y1="210" x2="492" y2="360" stroke="#3a2c22" stroke-width="2"/>
+                <line x1="492" y1="248" x2="700" y2="248" stroke="#3a2c22" stroke-width="1" stroke-dasharray="4 5"/>
+                <text x="700" y="242" text-anchor="end" fill="#e0703a" font-family="Inter, sans-serif" font-size="10" letter-spacing="1">FIRST CRACK</text>
+                <path id="s2curve" d="M494 356 C540 352 560 318 596 284 S 662 232 698 224" fill="none" stroke="#e0703a" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <!-- Scene 3: Rest, bag & pour -->
+            <g id="sc3" class="scn">
+              <rect x="234" y="290" width="12" height="70" fill="#3a2c22"/>
+              <ellipse cx="240" cy="362" rx="160" ry="38" fill="#241b15" stroke="#8a5a3b" stroke-width="4"/>
+              <g>
+                <ellipse class="s3bean" cx="160" cy="362" rx="9" ry="6" fill="#5a3420"/>
+                <ellipse class="s3bean" cx="190" cy="372" rx="9" ry="6" fill="#4a2a18"/>
+                <ellipse class="s3bean" cx="222" cy="352" rx="9" ry="6" fill="#5a3420"/>
+                <ellipse class="s3bean" cx="256" cy="376" rx="9" ry="6" fill="#4a2a18"/>
+                <ellipse class="s3bean" cx="288" cy="356" rx="9" ry="6" fill="#5a3420"/>
+                <ellipse class="s3bean" cx="320" cy="370" rx="9" ry="6" fill="#4a2a18"/>
+                <ellipse class="s3bean" cx="200" cy="350" rx="9" ry="6" fill="#4a2a18"/>
+                <ellipse class="s3bean" cx="300" cy="380" rx="9" ry="6" fill="#5a3420"/>
+              </g>
+              <g id="s3arm"><line x1="240" y1="356" x2="372" y2="356" stroke="#f3ece2" stroke-width="5" stroke-linecap="round"/></g>
+              <circle cx="240" cy="356" r="8" fill="#e0703a"/>
+              <g id="s3bag">
+                <path d="M462 210 L578 210 L592 420 L448 420 Z" fill="#f3ece2"/>
+                <path d="M462 210 L470 190 L570 190 L578 210 Z" fill="#d9cfc1"/>
+                <circle cx="520" cy="236" r="7" fill="#d9cfc1" stroke="#b9ad9d" stroke-width="2"/>
+                <g id="s3label">
+                  <rect x="474" y="276" width="92" height="96" rx="6" fill="#e0703a"/>
+                  <text x="520" y="318" text-anchor="middle" fill="#120d0a" font-family="Fraunces, serif" font-size="26" font-style="italic">E&amp;O</text>
+                  <text x="520" y="344" text-anchor="middle" fill="#120d0a" font-family="Inter, sans-serif" font-size="9" letter-spacing="2">HOUSE BLEND</text>
+                </g>
+              </g>
+              <g id="s3cup">
+                <ellipse cx="660" cy="424" rx="54" ry="8" fill="#3a2c22"/>
+                <path d="M622 362 L698 362 L690 412 C688 420 632 420 630 412 Z" fill="#8a5a3b"/>
+                <path d="M698 374 C722 374 722 400 694 400" fill="none" stroke="#8a5a3b" stroke-width="6"/>
+                <ellipse cx="660" cy="364" rx="38" ry="6" fill="#4a2a18"/>
+              </g>
+              <path class="s3steam" d="M645 350 C635 330 655 318 645 296" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+              <path class="s3steam" d="M662 350 C672 330 652 318 662 296" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+              <path class="s3steam" d="M678 350 C668 330 688 318 678 296" fill="none" stroke="#f3ece2" stroke-width="3" stroke-linecap="round" opacity="0"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VISIT US ================= -->
+  <section id="visit" class="bg-roast py-28 lg:py-40">
+    <div class="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-2 lg:gap-24 lg:px-10">
+      <div>
+        <p class="reveal mb-6 text-xs font-medium uppercase tracking-[.3em] text-ember">Visit us</p>
+        <h2 class="split font-serif text-4xl leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl" data-accent="4">
+          Come smell the roast, stay for a cup.
+        </h2>
+        <div class="reveal mt-12 grid gap-10 sm:grid-cols-2">
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-cream/50">Roastery &amp; bar</h3>
+            <address class="mt-3 not-italic leading-relaxed text-cream/80">214 Foundry Lane<br>The Old Cooperage<br>Portland, OR 97209</address>
+          </div>
+          <div>
+            <h3 class="text-xs uppercase tracking-widest text-cream/50">Hours</h3>
+            <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-cream/80">
+              <dt>Mon - Fri</dt><dd>7:00 - 17:00</dd>
+              <dt>Saturday</dt><dd>8:00 - 16:00</dd>
+              <dt>Sunday</dt><dd>9:00 - 14:00</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="reveal mt-10 max-w-md text-cream/60">Free public cuppings every Saturday at 10:00. Roast days are Tuesday and Friday, come early and watch the drum turn.</p>
+        <div class="reveal mt-10 flex flex-wrap gap-3">
+          <a href="#visit" class="btn inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3.5 font-medium text-espresso hover:bg-ember hover:text-cream">Get directions <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="tel:+15035550142" class="btn inline-flex items-center gap-2 rounded-full border border-cream/30 px-7 py-3.5 font-medium text-cream hover:border-cream">(503) 555-0142</a>
+        </div>
+      </div>
+
+      <!-- Stylized map with a pulsing pin -->
+      <div class="frame relative min-h-[420px] overflow-hidden rounded-[20px] border border-line bg-panel">
+        <svg class="frame-img absolute inset-0 h-full w-full" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="600" height="600" fill="#211913"/>
+          <path d="M0 420 C140 400 220 470 360 430 S 540 380 600 400 L600 600 L0 600 Z" fill="#1a2a2e" opacity=".8"/>
+          <g stroke="#3a2c22" stroke-width="14" fill="none" stroke-linecap="round">
+            <path d="M-20 120 L620 180"/><path d="M-20 300 L620 260"/><path d="M140 -20 L200 620"/><path d="M420 -20 L380 420"/>
+          </g>
+          <g stroke="#2d221b" stroke-width="6" fill="none">
+            <path d="M-20 210 L620 220"/><path d="M290 -20 L300 400"/><path d="M60 -20 L90 400"/><path d="M520 -20 L500 400"/>
+          </g>
+          <rect x="310" y="196" width="60" height="50" rx="6" fill="#2d221b"/>
+          <rect x="210" y="60" width="70" height="40" rx="6" fill="#2d221b"/>
+          <rect x="440" y="290" width="50" height="60" rx="6" fill="#2d221b"/>
+          <text x="40" y="520" fill="#f3ece2" opacity=".35" font-family="Fraunces, serif" font-style="italic" font-size="22">Willamette River</text>
+        </svg>
+        <div class="absolute left-[56%] top-[38%] -translate-x-1/2 -translate-y-1/2">
+          <span class="pin relative block h-4 w-4 rounded-full bg-ember ring-4 ring-espresso"><b aria-hidden="true"></b></span>
+        </div>
+        <div class="absolute bottom-5 left-5 right-5 flex items-center gap-4 rounded-2xl bg-espresso/85 p-4">
+          <img src="https://picsum.photos/seed/emberoak-visit/200/200" alt="The bar at Ember & Oak" class="h-16 w-16 rounded-xl object-cover" loading="lazy">
+          <div>
+            <p class="font-serif text-lg">Ember &amp; Oak Roastery</p>
+            <p class="text-sm text-cream/55">4 min walk from Pearl District station</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-line bg-espresso pt-24">
+  <div class="mx-auto max-w-7xl px-6 lg:px-10">
+    <div class="grid gap-14 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div>
+        <h2 class="split font-serif text-3xl leading-tight sm:text-4xl" data-accent="3">Fresh roast, every other week.</h2>
+        <form id="newsletter" class="mt-8 flex max-w-md gap-2" novalidate>
+          <label for="email" class="sr-only">Email address</label>
+          <input id="email" type="email" required placeholder="you@example.com" class="min-w-0 flex-1 rounded-full border border-line bg-panel px-5 py-3 text-cream placeholder:text-cream/35 focus:border-ember focus:outline-none">
+          <button type="submit" class="btn rounded-full bg-ember px-6 py-3 font-medium text-cream hover:bg-[#ec7f48]">Subscribe</button>
+        </form>
+        <p id="newsletterMsg" class="mt-3 h-5 text-sm text-ember" aria-live="polite"></p>
+      </div>
+      <nav aria-label="Footer">
+        <h3 class="text-xs uppercase tracking-widest text-cream/50">Explore</h3>
+        <ul class="mt-4 space-y-2 text-cream/75">
+          <li><a class="nav-link hover:text-cream" href="#story">Our story</a></li>
+          <li><a class="nav-link hover:text-cream" href="#blends">Signature blends</a></li>
+          <li><a class="nav-link hover:text-cream" href="#roast">How we roast</a></li>
+          <li><a class="nav-link hover:text-cream" href="#visit">Visit us</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3 class="text-xs uppercase tracking-widest text-cream/50">Say hello</h3>
+        <ul class="mt-4 space-y-2 text-cream/75">
+          <li><a class="nav-link hover:text-cream" href="mailto:hello@emberandoak.example">hello@emberandoak.example</a></li>
+          <li><a class="nav-link hover:text-cream" href="#top">Instagram</a></li>
+          <li><a class="nav-link hover:text-cream" href="#top">Wholesale</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="mt-24 select-none whitespace-nowrap font-serif text-[18vw] leading-[.8] tracking-tighter text-cream/[.06] lg:text-[13rem]" aria-hidden="true">Ember &amp; Oak</p>
+    <div class="flex flex-col justify-between gap-2 border-t border-line py-8 text-sm text-cream/45 sm:flex-row">
+      <p>&copy; 2026 Ember &amp; Oak Coffee Roasters</p>
+      <p>Roasted in Portland, Oregon</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Motion libraries (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+
+<script>
+(function () {
+    'use strict';
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hasGsap = !!(window.gsap && window.ScrollTrigger);
+    if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+
+    /* Split headings into words once (no visual change on its own). */
+    (function splitHeadings() {
+        document.querySelectorAll('.split').forEach(function (heading) {
+            var text = heading.textContent.trim().replace(/\s+/g, ' ');
+            var words = text.split(' ');
+            var accent = heading.dataset.accent ? Number(heading.dataset.accent) : -1;
+            var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+            heading.setAttribute('aria-label', text);
+            heading.innerHTML = words.map(function (word, i) {
+                return '<span aria-hidden="true"><span class="w' + (i === accent ? ' italic text-ember' : '') + '">' +
+                    esc(word) + '</span>' + (i < words.length - 1 ? ' ' : '') + '</span>';
+            }).join('');
+        });
+    })();
+
+    /* Intro: wordmark wipes in, then flies into the nav logo slot while the screen fades.
+       Says "this is the brand" once, then gets out of the way (~2.7s). */
+    (function intro() {
+        var screen = document.getElementById('intro');
+        var flying = document.getElementById('introLogo');
+        var navLogo = document.getElementById('navLogo');
+        if (!screen) return;
+        if (reduce || !hasGsap || !flying || !navLogo) { screen.style.display = 'none'; return; }
+        gsap.set(navLogo, { opacity: 0 });
+        gsap.timeline({ delay: 0.2 })
+            .fromTo(flying, { clipPath: 'inset(0 100% 0 0)', x: -16 },
+                { clipPath: 'inset(0 0% 0 0)', x: 0, duration: 1.0, ease: 'power2.inOut' })
+            .set(flying, { clipPath: 'none' }, '+=0.4')
+            .add(function () {               // measure at flight time, not at load
+                var from = flying.getBoundingClientRect();
+                var to = navLogo.getBoundingClientRect();
+                gsap.to(flying, { x: to.left - from.left, y: to.top - from.top,
+                    scale: to.height / from.height, transformOrigin: '0 0', duration: 1.0, ease: 'power3.inOut' });
+            })
+            .to(screen, { backgroundColor: 'rgba(18,13,10,0)', duration: 0.9, ease: 'power2.inOut' }, '<0.15')
+            .set(navLogo, { opacity: 1 }, '>0.1')
+            .set(screen, { display: 'none' });
+    })();
+
+    /* Header: gains a solid background once the hero scrolls away (no backdrop-filter: scroll stays smooth). */
+    (function header() {
+        var el = document.getElementById('siteHeader');
+        if (!el) return;
+        var update = function () { el.classList.toggle('is-scrolled', window.scrollY > 40); };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+    })();
+
+    /* Mobile menu: JS only toggles state; CSS does the burger morph and clip-path drop. */
+    (function mobileMenu() {
+        var btn = document.getElementById('menuBtn');
+        var menu = document.getElementById('mobileMenu');
+        if (!btn || !menu) return;
+        function set(open) {
+            btn.dataset.open = menu.dataset.open = String(open);
+            btn.setAttribute('aria-expanded', String(open));
+            btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        }
+        btn.addEventListener('click', function () { set(btn.dataset.open !== 'true'); });
+        menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    })();
+
+    /* Hero carousel: 1.2s crossfade + slow Ken Burns; bars show time passing and are the navigation. */
+    (function heroCarousel() {
+        var slides = document.querySelectorAll('.hero-slide');
+        var dots = document.querySelectorAll('.hero-dot');
+        var bars = document.querySelectorAll('.hero-bar');
+        if (slides.length < 2 || !dots.length || !hasGsap) return;
+        var seconds = 6, current = 0, timer = null;
+        var paused = reduce;   // no autoplay for reduced motion; dots still work
+
+        function load(n) { var img = slides[n]; if (img.dataset.src && !img.getAttribute('src')) img.src = img.dataset.src; }
+
+        function startTimer(delay) {
+            if (timer) timer.kill();
+            timer = null;
+            bars.forEach(function (bar, i) { gsap.set(bar, { scaleX: i === current && paused ? 1 : 0 }); });
+            if (paused) return;
+            timer = gsap.fromTo(bars[current], { scaleX: 0 }, { scaleX: 1, duration: seconds, delay: delay || 0,
+                ease: 'none', onComplete: function () { show((current + 1) % slides.length); } });
+        }
+
+        function show(n) {
+            if (n === current) return;
+            load(n); load((n + 1) % slides.length);
+            var prev = slides[current], next = slides[n];
+            slides[0].classList.remove('hero-img', 'is-first');   // CSS animation would override GSAP transforms
+            gsap.killTweensOf([prev, next]);
+            gsap.to(prev, { opacity: 0, duration: reduce ? 0 : 1.2, ease: 'power2.inOut' });
+            gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: reduce ? 0 : 1.2, ease: 'power2.inOut' });
+            if (!reduce) gsap.fromTo(next, { scale: 1.08 }, { scale: 1, duration: seconds + 1.2, ease: 'none' });
+            dots[current].setAttribute('aria-pressed', 'false');
+            dots[n].setAttribute('aria-pressed', 'true');
+            current = n;
+            startTimer();
+        }
+
+        gsap.set(slides[0], { opacity: 1 });
+        dots.forEach(function (dot, i) { dot.addEventListener('click', function () { show(i); }); });
+        window.addEventListener('load', function () { load(1); });
+        startTimer(reduce ? 0 : 3.2);   // first bar starts as the hero controls fade in
+    })();
+
+    /* Site motion: smooth scroll, word-by-word headings, fade-up copy, clip-path frames. */
+    (function siteMotion() {
+        if (reduce || !hasGsap) return;
+
+        // Lenis driven by GSAP's ticker so ScrollTrigger stays in sync.
+        if (window.Lenis) {
+            var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+            lenis.on('scroll', function () { ScrollTrigger.update(); });
+            gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+            gsap.ticker.lagSmoothing(0);
+            document.addEventListener('click', function (event) {
+                var link = event.target.closest && event.target.closest('a[href^="#"]');
+                var id = link && link.getAttribute('href').slice(1);
+                var target = id && document.getElementById(id);
+                if (!target) return;
+                event.preventDefault();
+                lenis.scrollTo(id === 'top' ? 0 : target, { offset: -72, duration: 1.2 });
+            });
+        }
+
+        // Headings: words rise out of a blur, one accent word in ember.
+        gsap.utils.toArray('.split').forEach(function (heading) {
+            gsap.fromTo(heading.querySelectorAll('.w'),
+                { opacity: 0, yPercent: 55, filter: 'blur(6px)' },
+                { opacity: 1, yPercent: 0, filter: 'blur(0px)', duration: 0.8, ease: 'power3.out', stagger: 0.07,
+                  scrollTrigger: { trigger: heading, start: 'top 88%', once: true } });
+        });
+
+        // Supporting copy: a small, quiet rise.
+        gsap.utils.toArray('.reveal').forEach(function (el) {
+            gsap.fromTo(el, { opacity: 0, y: 24 },
+                { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out',
+                  scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+        });
+
+        // Media frames open like a camera pulling back.
+        gsap.utils.toArray('.frame').forEach(function (frame) {
+            var image = frame.querySelector('.frame-img');
+            var tl = gsap.timeline({ scrollTrigger: { trigger: frame, start: 'top 85%', once: true } })
+                .fromTo(frame,
+                    { clipPath: 'inset(18% 8% 0% 8% round 20px)', y: 60, opacity: 0 },
+                    { clipPath: 'inset(0% 0% 0% 0% round 20px)', y: 0, opacity: 1, duration: 1.2, ease: 'expo.out' });
+            if (image) tl.fromTo(image, { scale: 1.3 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 0);
+        });
+
+        window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+        ScrollTrigger.refresh();
+    })();
+
+    /* Blend cards: each grid staggers in when it arrives; hover lifts with a spring (says "pick me"). */
+    (function cards() {
+        if (reduce || !window.Motion) return;
+        var animate = Motion.animate, inView = Motion.inView, stagger = Motion.stagger;
+        var list = Array.prototype.slice.call(document.querySelectorAll('.card'));
+        var groups = [];
+        list.forEach(function (card) {
+            if (groups.indexOf(card.parentElement) === -1) groups.push(card.parentElement);
+            animate(card, { opacity: 0, y: 32 }, { duration: 0 });   // hidden by JS, so no-JS stays visible
+            var lift = function (y, scale) {
+                return function () { animate(card, { y: y, scale: scale }, { type: 'spring', stiffness: 320, damping: 22 }); };
+            };
+            card.addEventListener('pointerenter', lift(-6, 1.015));
+            card.addEventListener('pointerleave', lift(0, 1));
+        });
+        groups.forEach(function (group) {
+            inView(group, function () {
+                animate(list.filter(function (c) { return c.parentElement === group; }),
+                    { opacity: [0, 1], y: [32, 0] },
+                    { duration: 0.7, delay: stagger(0.08), ease: [0.22, 1, 0.36, 1] });
+            }, { amount: 0.15 });
+        });
+    })();
+
+    /* How we roast: 3 autoplaying SVG scenes with step tabs + progress bars.
+       Starts when visible, never advances off-screen, tabs always work (also under reduced motion). */
+    (function processSection() {
+        var section = document.getElementById('roast');
+        var svg = document.getElementById('roastScene');
+        if (!section || !svg) return;
+        var buttons = section.querySelectorAll('.step');
+        var bars = section.querySelectorAll('.step-bar');
+        var scenes = svg.querySelectorAll('.scn');
+        var desc = document.getElementById('stepDesc');
+        var count = scenes.length;
+        var labels = [
+            'Green coffee beans pour from a jute sack into a hopper on a scale',
+            'A drum roaster turns over a flame while the bean temperature curve climbs to first crack',
+            'Roasted beans cool on a stirring tray, are packed into a bag, and poured as a steaming cup'
+        ];
+        var texts = [
+            'Green coffee arrives in jute sacks straight from the farm. Every lot is cupped, sorted and weighed before it ever sees a flame.',
+            'Small batches in a 15 kg drum roaster. We chart every degree and pull each roast by ear, seconds after first crack.',
+            'Beans cool fast, rest 48 hours beside the oak, then get bagged by hand and dialled in on our bar.'
+        ];
+        var step = 0, started = false, visible = false, pendingAdvance = false, ctx = null;
+
+        function show(n) {
+            var dir = n > step ? 1 : -1;
+            step = n;
+            buttons.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); });
+            scenes.forEach(function (s, i) { s.classList.toggle('is-active', i === n); });
+            svg.setAttribute('aria-label', labels[n]);
+            if (desc) desc.textContent = texts[n];
+            if (hasGsap && !reduce && desc) {
+                gsap.killTweensOf(desc);
+                gsap.fromTo(desc, { opacity: 0, y: 12 * dir, filter: 'blur(4px)' },
+                    { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: 'power3.out', delay: 0.1 });
+            }
+            play();
+        }
+
+        function play() {
+            if (ctx) ctx.revert();          // kills entry timeline AND infinite loops, restores attributes
+            ctx = null;
+            if (!hasGsap) return;
+            if (reduce) { bars.forEach(function (bar, i) { bar.style.transform = i === step ? 'scaleX(1)' : 'scaleX(0)'; }); return; }
+            if (!started) return;
+            var n = step;
+            ctx = gsap.context(function () {
+                var timeline = playScene(n);
+                bars.forEach(function (bar) { gsap.set(bar, { scaleX: 0 }); });
+                gsap.fromTo(bars[n], { scaleX: 0 }, {
+                    scaleX: 1, duration: Math.max(timeline.duration() + 1.6, 7), ease: 'none',
+                    onComplete: function () { if (visible) show((n + 1) % count); else pendingAdvance = true; }
+                });
+            }, section);
+        }
+
+        function playScene(n) {
+            var tl = gsap.timeline();
+            var sway = { yoyo: true, ease: 'sine.inOut' };
+            var loop = function (target, from, to) {
+                to = Object.assign({ repeat: -1 }, to);
+                return from ? gsap.fromTo(target, from, to) : gsap.to(target, to);
+            };
+            tl.fromTo('#sc' + (n + 1), { scale: 1.07, svgOrigin: '380 260' },
+                { scale: 1, svgOrigin: '380 260', duration: 1.4, ease: 'expo.out' }, 0);
+
+            if (n === 0) {
+                // Sack slides in, beans drop into the hopper, the scale needle swings to the weight.
+                tl.fromTo('#s1sack', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 1.4, ease: 'power3.out' }, 0.1);
+                tl.fromTo('.s1-bean', { y: -240, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.9, ease: 'bounce.out', stagger: { each: 0.09, from: 'random' } }, 0.6);
+                tl.fromTo('#s1needle', { rotation: -70, svgOrigin: '530 402' },
+                    { rotation: 28, svgOrigin: '530 402', duration: 1.6, ease: 'elastic.out(1, 0.45)' }, 1.4);
+                loop('#s1needle', null, Object.assign({ rotation: 32, svgOrigin: '530 402', duration: 1.4, delay: 3.2 }, sway));
+                loop('#s1cloud', { x: 0 }, Object.assign({ x: 70, duration: 7 }, sway));
+                loop('#s1sun', { scale: 1, svgOrigin: '640 92' }, Object.assign({ scale: 1.08, svgOrigin: '640 92', duration: 2.4 }, sway));
+            }
+
+            if (n === 1) {
+                // Drum turns, flames flicker, beans tumble and darken, the roast curve draws to first crack.
+                var curve = document.getElementById('s2curve');
+                var temp = document.getElementById('s2temp');
+                var len = curve.getTotalLength();
+                var reading = { t: 20 };
+                temp.textContent = '20°C';
+                loop('#s2drum', { rotation: 0, svgOrigin: '300 245' }, { rotation: 360, svgOrigin: '300 245', duration: 6, ease: 'none' });
+                gsap.utils.toArray('.s2flame').forEach(function (flame, i) {
+                    loop(flame, { scaleY: 0.75, transformOrigin: '50% 100%' },
+                        Object.assign({ scaleY: 1.12, transformOrigin: '50% 100%', duration: 0.32 + (i % 3) * 0.13 }, sway));
+                });
+                gsap.utils.toArray('.s2bean').forEach(function (bean, i) {
+                    loop(bean, { y: 0 }, Object.assign({ y: -6 - (i % 3) * 3, duration: 0.4 + (i % 4) * 0.12 }, sway));
+                });
+                gsap.utils.toArray('.s2smoke').forEach(function (smoke, i) {
+                    loop(smoke, { y: 12, opacity: 0.6 }, { y: -36, opacity: 0, duration: 2.2 + i * 0.4, delay: i * 0.6, ease: 'sine.out' });
+                });
+                tl.fromTo('#s2panel', { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 1.1, ease: 'expo.out' }, 0.2);
+                tl.fromTo(curve, { strokeDasharray: len, strokeDashoffset: len },
+                    { strokeDashoffset: 0, duration: 5, ease: 'power1.inOut' }, 0.6);
+                tl.to(reading, { t: 212, duration: 5, ease: 'power1.inOut',
+                    onUpdate: function () { temp.textContent = Math.round(reading.t) + '°C'; } }, 0.6);
+                tl.to('.s2bean', { fill: '#4a2a18', duration: 5, ease: 'power1.inOut', stagger: 0.05 }, 0.6);
+            }
+
+            if (n === 2) {
+                // Cooling arm sweeps, the bag rises and gets its label, a cup slides in and steams.
+                loop('#s3arm', { rotation: -28, svgOrigin: '240 356' }, Object.assign({ rotation: 28, svgOrigin: '240 356', duration: 1.8 }, sway));
+                gsap.utils.toArray('.s3bean').forEach(function (bean, i) {
+                    loop(bean, { x: 0 }, Object.assign({ x: (i % 2 ? 6 : -6), duration: 0.9 + (i % 4) * 0.2 }, sway));
+                });
+                tl.fromTo('#s3bag', { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: 'power3.out' }, 0.3);
+                tl.fromTo('#s3label', { scale: 0.4, opacity: 0, transformOrigin: '50% 50%' },
+                    { scale: 1, opacity: 1, transformOrigin: '50% 50%', duration: 0.7, ease: 'back.out(2)' }, 1.2);
+                tl.fromTo('#s3cup', { x: 140, opacity: 0 }, { x: 0, opacity: 1, duration: 1.1, ease: 'power3.out' }, 1.6);
+                gsap.utils.toArray('.s3steam').forEach(function (steam, i) {
+                    loop(steam, { y: 10, opacity: 0.7 }, { y: -30, opacity: 0, duration: 2 + i * 0.35, delay: 2.2 + i * 0.5, ease: 'sine.out' });
+                });
+            }
+            return tl;
+        }
+
+        buttons.forEach(function (btn, i) { btn.addEventListener('click', function () { show(i); }); });
+
+        if (reduce || !hasGsap) { play(); return; }
+        new IntersectionObserver(function (entries) {
+            visible = entries[0].isIntersecting;
+            if (!visible) return;
+            if (!started) { started = true; play(); }
+            if (pendingAdvance) { pendingAdvance = false; show((step + 1) % count); }
+        }, { threshold: 0.35 }).observe(section);
+    })();
+
+    /* Newsletter: no backend here, just a friendly confirmation. */
+    (function newsletter() {
+        var form = document.getElementById('newsletter');
+        var msg = document.getElementById('newsletterMsg');
+        if (!form || !msg) return;
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var input = form.querySelector('input');
+            msg.textContent = input.checkValidity() && input.value ? 'Thanks! Your first roast note is on its way.' : 'Please enter a valid email address.';
+        });
+    })();
+})();
+</script>
+</body>
+</html>
