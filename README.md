@@ -29,7 +29,7 @@ anyone wait and without stutter. Every effect has a `prefers-reduced-motion` fal
 [**Ember & Oak**](https://vankis-van.github.io/alive-website/examples/ember-and-oak/) is a one-page coffee
 roastery site that Claude built with this skill from one short request (see
 [`examples/ember-and-oak/index.html`](examples/ember-and-oak/index.html)). Scroll it slowly, hover the cards, and
-try it with reduced motion turned on.
+try it with reduced motion turned on. Photos are from [Unsplash](https://unsplash.com) (Unsplash License).
 
 ## 🎬 Effects
 
