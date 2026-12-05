@@ -10,6 +10,7 @@
 ![Motion](https://img.shields.io/badge/Motion-springs-FFF312?logo=framer&logoColor=black)
 ![CSS](https://img.shields.io/badge/CSS-fallbacks-1572B6?logo=css3&logoColor=white)
 ![Accessible](https://img.shields.io/badge/reduced--motion-ready-2bb673)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
 </div>
 
@@ -93,3 +94,7 @@ Just ask in your own words:
 Claude loads the skill by itself. In Claude Code you can also call it directly with `/alive-web-design`.
 
 It works with any stack: 🧱 plain HTML, 🐘 PHP templates, ⚛️ React and more.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE). © 2026 vankis-van.
