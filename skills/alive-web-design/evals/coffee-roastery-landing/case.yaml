@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: coffee-roastery-landing
+expected_outcome: |
+  A single index.html landing page with purposeful scroll and hover motion (hero entrance, section reveals, card interactions, smooth scrolling) that respects prefers-reduced-motion and keeps content visible without JavaScript.

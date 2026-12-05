@@ -1,0 +1,12 @@
+# Only the skills listed here are published. Every other skill in this folder stays local.
+/*
+!/.gitignore
+!/README.md
+
+!/skills/
+/skills/*
+!/skills/alive-web-design/
+
+!/packs/
+/packs/*
+!/packs/alive-web-design.zip

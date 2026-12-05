@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tidewater - Fleet tracking for small ports</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, sans-serif; color: #0b2239; background: #fff; }
+        header { position: fixed; top: 0; inset-inline: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; background: #fff; border-bottom: 1px solid #e6ebf1; z-index: 10; }
+        header nav a { margin-left: 24px; color: inherit; text-decoration: none; }
+        .hero { padding: 160px 32px 96px; max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+        .hero h1 { font-size: 56px; line-height: 1.05; margin: 0 0 16px; }
+        .hero img { width: 100%; border-radius: 20px; }
+        .btn { display: inline-block; padding: 14px 24px; border-radius: 999px; background: #0b2239; color: #fff; text-decoration: none; }
+        section { max-width: 1100px; margin: 0 auto; padding: 96px 32px; }
+        h2 { font-size: 40px; margin: 0 0 40px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .feature { padding: 28px; border-radius: 16px; background: #f3f6fa; }
+        .stats { display: flex; gap: 48px; }
+        .stat b { display: block; font-size: 48px; }
+        .tabs button { padding: 10px 18px; border-radius: 999px; border: 0; background: #f3f6fa; cursor: pointer; }
+        .tabs button[aria-selected="true"] { background: #0b2239; color: #fff; }
+        .panel img { width: 100%; border-radius: 20px; margin-top: 24px; }
+        details { border-bottom: 1px solid #e6ebf1; padding: 18px 0; }
+        footer { padding: 48px 32px; background: #0b2239; color: #fff; text-align: center; }
+        @media (max-width: 800px) { .hero, .grid { grid-template-columns: 1fr; } .stats { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<header>
+    <strong>Tidewater</strong>
+    <nav><a href="#features">Features</a><a href="#views">Views</a><a href="#faq">FAQ</a></nav>
+</header>
+
+<div class="hero">
+    <div>
+        <h1>Know where every boat is, all the time.</h1>
+        <p>Live positions, berth schedules and fuel logs for harbours with fewer than 200 vessels.</p>
+        <a class="btn" href="#features">See how it works</a>
+    </div>
+    <img src="https://picsum.photos/seed/harbour/900/700" alt="Boats moored in a small harbour">
+</div>
+
+<section id="features">
+    <h2>Everything the harbour office needs</h2>
+    <div class="grid">
+        <div class="feature"><h3>Live map</h3><p>AIS positions refreshed every 10 seconds.</p></div>
+        <div class="feature"><h3>Berth planner</h3><p>Drag boats into berths and see conflicts instantly.</p></div>
+        <div class="feature"><h3>Fuel log</h3><p>Every litre pumped, matched to a vessel and invoice.</p></div>
+        <div class="feature"><h3>Alerts</h3><p>Know when a boat leaves its mooring unexpectedly.</p></div>
+        <div class="feature"><h3>Owner portal</h3><p>Owners book berths and pay online.</p></div>
+        <div class="feature"><h3>Reports</h3><p>Monthly occupancy and revenue in one click.</p></div>
+    </div>
+</section>
+
+<section>
+    <div class="stats">
+        <div class="stat"><b>140</b>harbours</div>
+        <div class="stat"><b>9,800</b>vessels tracked</div>
+        <div class="stat"><b>99.9%</b>uptime</div>
+    </div>
+</section>
+
+<section id="views">
+    <h2>One app, three views</h2>
+    <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-img="https://picsum.photos/seed/map/1100/600">Map</button>
+        <button role="tab" aria-selected="false" data-img="https://picsum.photos/seed/plan/1100/600">Planner</button>
+        <button role="tab" aria-selected="false" data-img="https://picsum.photos/seed/rep/1100/600">Reports</button>
+    </div>
+    <div class="panel" role="tabpanel"><img id="viewImg" src="https://picsum.photos/seed/map/1100/600" alt="Map view"></div>
+</section>
+
+<section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Do boats need new hardware?</summary><p>No. We use the AIS transponders boats already carry.</p></details>
+    <details><summary>Can owners see other boats?</summary><p>Only their own, plus free berths.</p></details>
+    <details><summary>How long does setup take?</summary><p>About a day, including importing your berth list.</p></details>
+</section>
+
+<footer>&copy; Tidewater Systems</footer>
+
+<script>
+    document.querySelectorAll('.tabs button').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('.tabs button').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+            tab.setAttribute('aria-selected', 'true');
+            var img = document.getElementById('viewImg');
+            img.src = tab.dataset.img;
+            img.alt = tab.textContent + ' view';
+        });
+    });
+</script>
+</body>
+</html>
